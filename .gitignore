@@ -1,3 +1,5 @@
 ear_biometric_model.h5
 requirements.txt
 database.db
+haarcascade_mcs_leftear.xml
+haarcascade_mcs_rightear.xml
