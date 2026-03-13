@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex items-center justify-center h-full min-h-[80vh]">
+    <div class="text-center px-4 max-w-3xl">
+        <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight mb-6">
+            Next-Generation <span class="text-indigo-600">Biometric Security</span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-10">
+            Secure your identity using advanced AI-driven ear recognition. Fast, reliable, and entirely contactless authentication.
+        </p>
+        <div class="flex justify-center gap-4">
+            <a href="/register" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:-translate-y-1">Get Started</a>
+            <a href="/login" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-8 rounded-full shadow transition transform hover:-translate-y-1">Login Now</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

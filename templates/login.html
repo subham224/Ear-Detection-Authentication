@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-16 p-8 bg-white rounded-xl shadow-xl">
+    <div class="text-center mb-8">
+        <i class="fas fa-fingerprint text-5xl text-indigo-600 mb-4"></i>
+        <h2 class="text-3xl font-bold text-gray-800">Biometric Login</h2>
+    </div>
+    
+    <form action="/login" method="POST" class="space-y-5">
+        <div>
+            <input type="text" name="name" placeholder="Full Name" required class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border bg-gray-50">
+        </div>
+        <div>
+            <input type="email" name="email" placeholder="Email Address" required class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border bg-gray-50">
+        </div>
+        <div>
+            <input type="text" name="phone" placeholder="Phone Number" required class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border bg-gray-50">
+        </div>
+
+        <div class="mt-6">
+            <div class="flex flex-col items-center">
+                <video id="video" width="320" height="240" autoplay class="rounded-lg shadow-sm border-2 border-indigo-100 bg-black"></video>
+                <canvas id="canvas" class="hidden"></canvas>
+            </div>
+            <button type="button" id="capBtn" class="mt-4 w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded-lg transition flex justify-center items-center gap-2">
+                <i class="fas fa-camera"></i> Scan Ear to Authenticate
+            </button>
+            <p id="status" class="text-center text-sm text-red-500 font-medium mt-2">Scan required</p>
+        </div>
+
+        <input type="hidden" name="ear" id="ear_input" required>
+
+        <button type="submit" id="submitBtn" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white font-bold py-3 px-4 rounded-lg shadow-md transition mt-4">
+            Verify & Login
+        </button>
+    </form>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { console.error(err); });
+
+    document.getElementById('capBtn').addEventListener('click', () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // document.getElementById('ear_input').value = canvas.toDataURL('image/png');
+        document.getElementById('ear_input').value = canvas.toDataURL('image/jpeg', 0.8);
+        
+        const statusEl = document.getElementById('status');
+        statusEl.className = "text-center text-sm text-green-600 font-medium mt-2";
+        statusEl.innerHTML = '<i class="fas fa-check"></i> Biometric scan captured';
+        
+        document.getElementById('submitBtn').disabled = false;
+    });
+</script>
+{% endblock %}

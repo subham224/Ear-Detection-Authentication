@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-xl">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Register New Identity</h2>
+    
+    <form action="/register" method="POST" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input type="text" name="name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" name="email" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Phone</label>
+                <input type="text" name="phone" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+            </div>
+        </div>
+
+        <div class="mt-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 text-center">Capture Biometrics</h3>
+            <div class="flex flex-col items-center">
+                <video id="video" width="400" height="300" autoplay class="rounded-lg border-4 border-indigo-200 shadow-sm object-cover bg-black"></video>
+                <canvas id="canvas" class="hidden"></canvas>
+            </div>
+            
+            <div class="flex justify-center gap-6 mt-6">
+                <button type="button" id="capLeftBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    <i class="fas fa-camera mr-2"></i> Capture Left Ear
+                </button>
+                <button type="button" id="capRightBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    <i class="fas fa-camera mr-2"></i> Capture Right Ear
+                </button>
+            </div>
+
+            <div class="flex justify-center gap-8 mt-4">
+                <p id="statusLeft" class="text-sm font-medium text-red-500"><i class="fas fa-times-circle"></i> Left Ear Pending</p>
+                <p id="statusRight" class="text-sm font-medium text-red-500"><i class="fas fa-times-circle"></i> Right Ear Pending</p>
+            </div>
+        </div>
+
+        <input type="hidden" name="left_ear" id="left_ear_input" required>
+        <input type="hidden" name="right_ear" id="right_ear_input" required>
+
+        <div class="pt-6 border-t">
+            <button type="submit" id="submitBtn" disabled class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white font-bold py-3 px-4 rounded-lg shadow-md transition">
+                Complete Registration
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let leftCaptured = false;
+    let rightCaptured = false;
+
+    // Request camera access
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { console.error("Camera access denied:", err); alert("Camera access is required."); });
+
+    function captureFrame(inputId, statusId, label) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convert to base64
+        // const dataURL = canvas.toDataURL('image/png');
+        const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById(inputId).value = dataURL;
+        
+        // Update UI
+        const statusEl = document.getElementById(statusId);
+        statusEl.className = "text-sm font-medium text-green-600";
+        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> ${label} Captured`;
+        
+        checkReady();
+    }
+
+    // document.getElementById('capLeftBtn').addEventListener('click', () => {
+    //     captureFrame('left_ear_input', 'statusLeft', 'Left Ear');
+    //     leftCaptured = true;
+    // });
+
+    // document.getElementById('capRightBtn').addEventListener('click', () => {
+    //     captureFrame('right_ear_input', 'statusRight', 'Right Ear');
+    //     rightCaptured = true;
+    // });
+
+    // NEW WORKING CODE
+    document.getElementById('capLeftBtn').addEventListener('click', () => {
+        leftCaptured = true; // Update state FIRST
+        captureFrame('left_ear_input', 'statusLeft', 'Left Ear');
+    });
+
+    document.getElementById('capRightBtn').addEventListener('click', () => {
+        rightCaptured = true; // Update state FIRST
+        captureFrame('right_ear_input', 'statusRight', 'Right Ear');
+    });
+
+    function checkReady() {
+        if(leftCaptured && rightCaptured) {
+            document.getElementById('submitBtn').disabled = false;
+        }
+    }
+</script>
+{% endblock %}
